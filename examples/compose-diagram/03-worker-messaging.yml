@@ -1,0 +1,81 @@
+services:
+  gateway:
+    image: traefik:v3.1
+    depends_on:
+      - api
+    ports:
+      - "8081:80"
+    networks:
+      - edge
+      - core
+
+  api:
+    image: python:3.12-slim
+    command: ["python", "-m", "http.server", "8000"]
+    depends_on:
+      - rabbitmq
+      - redis
+      - postgres
+    networks:
+      - core
+
+  worker:
+    image: python:3.12-slim
+    command: ["python", "-c", "import time; time.sleep(10**9)"]
+    depends_on:
+      - rabbitmq
+      - redis
+      - postgres
+    networks:
+      - core
+
+  scheduler:
+    image: python:3.12-slim
+    command: ["python", "-c", "import time; time.sleep(10**9)"]
+    depends_on:
+      - rabbitmq
+      - worker
+    networks:
+      - core
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - core
+
+  redis:
+    image: redis:7
+    networks:
+      - core
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: jobs
+      POSTGRES_USER: jobs
+      POSTGRES_PASSWORD: jobs
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks:
+      - core
+
+  flower:
+    image: mher/flower:2.0
+    depends_on:
+      - rabbitmq
+    ports:
+      - "5555:5555"
+    networks:
+      - core
+
+volumes:
+  rabbitmq-data:
+  pg-data:
+
+networks:
+  edge:
+  core:

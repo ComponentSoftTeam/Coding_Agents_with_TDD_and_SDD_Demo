@@ -1,0 +1,17 @@
+services:
+  web:
+    image: nginx:latest
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+  api:
+    image: node:20-alpine
+    networks:
+      - backend
+  db:
+    image: postgres:16
+    networks:
+      - backend
+networks:
+  backend: {}

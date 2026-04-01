@@ -1,0 +1,35 @@
+services:
+  web:
+    image: nginx
+    depends_on:
+      - api
+    networks:
+      - public
+      - shared
+    volumes:
+      - app-data:/app/data
+    ports:
+      - "8080:80"
+  api:
+    image: node
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - shared
+    volumes:
+      - app-data:/var/lib/app
+    ports:
+      - "9000:9000"
+  db:
+    image: postgres
+    networks:
+      - shared
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  app-data: {}
+  db-data: {}
+networks:
+  public: {}
+  shared: {}

@@ -1,0 +1,59 @@
+services:
+  edge:
+    image: nginx:alpine
+    depends_on:
+      - app
+    ports:
+      - "8080:80"
+    networks:
+      - edge-net
+
+  app:
+    image: node:20-alpine
+    command: ["sh", "-c", "node -e \"setInterval(()=>{},1<<30)\""]
+    depends_on:
+      - db
+      - cache
+    expose:
+      - "80"
+    networks:
+      - edge-net
+      - app-net
+    volumes:
+      - shared-assets:/usr/src/app/public
+
+  worker:
+    image: python:3.12-slim
+    command: ["python", "-c", "import time; time.sleep(10**9)"]
+    depends_on:
+      - app
+    expose:
+      - "80"
+    networks:
+      - app-net
+    volumes:
+      - shared-assets:/work/assets
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+    networks:
+      - app-net
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  cache:
+    image: redis:7
+    networks:
+      - app-net
+
+volumes:
+  shared-assets:
+  db-data:
+
+networks:
+  edge-net:
+  app-net:

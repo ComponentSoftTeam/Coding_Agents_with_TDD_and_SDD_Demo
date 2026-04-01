@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; }
+      .actions { display: flex; gap: 1rem; margin-top: 1rem; }
+      a { padding: 0.6rem 1rem; border: 1px solid #ddd; border-radius: 8px; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <h1>Welcome</h1>
+    <p>Please sign in with Microsoft Entra ID.</p>
+    <div class="actions">
+      <a href="/.auth/login/aad?post_login_redirect_uri=%2F&prompt=select_account">Sign in</a>
+      <a href="/switch-account">Use another account</a>
+    </div>
+  </body>
+</html>
